@@ -1,0 +1,17 @@
+data/
+models/
+work/
+checkpoints/
+__pycache__/
+*.pyc
+*.pt
+*.npz
+*.safetensors
+*.bin
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+submission.zip
+prediction.json
