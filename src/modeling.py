@@ -148,7 +148,7 @@ BACKBONE_SPECS = {
         "lr": 1.5e-4,
         "head_lr": 8e-4,
         "eval_batch": 20,
-        "trust_remote_code": True,
+        "trust_remote_code": False,
         "grad_ckpt": True,
         "v3_recipe": True,
     },
@@ -259,6 +259,14 @@ class CrossLingualLoRAModel(nn.Module):
             kwargs["add_pooling_layer"] = False
         if self.spec.get("trust_remote_code", False):
             kwargs["trust_remote_code"] = True
+            from transformers import modeling_rope_utils
+            if "default" not in modeling_rope_utils.ROPE_INIT_FUNCTIONS:
+                def _default_rope(config, device=None, seq_len=None, **kw):
+                    base = getattr(config, "rope_theta", 10000.0)
+                    dim = getattr(config, "head_dim", config.hidden_size // config.num_attention_heads)
+                    inv_freq = 1.0 / (base ** (torch.arange(0, dim, 2, dtype=torch.int64, device=device).float() / dim))
+                    return inv_freq, 1.0
+                modeling_rope_utils.ROPE_INIT_FUNCTIONS["default"] = _default_rope
 
         self.backbone = AutoModel.from_pretrained(src, **kwargs)
         for p in self.backbone.parameters():

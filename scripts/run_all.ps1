@@ -21,7 +21,8 @@ python src/infer_phase2.py `
   --test-json data/testp2.json `
   --splits-dir work/splits `
   --checkpoints-dir work/checkpoints `
-  --models qwen25-7b qwen3-4b-long qwen3-4b-v3 eurollm-1.7b eurobert-2.1b `
+  --models qwen3-4b-v3 qwen25-7b qwen3-4b-long eurollm-1.7b eurobert-2.1b `
+  --weights 0.25 0.20 0.20 0.20 0.15 `
   --report-pdf technical_report.pdf `
   --github-url https://github.com/joker-make/aigctrustdetect-coling2027-task1 `
   --out-dir work/phase2_submission
