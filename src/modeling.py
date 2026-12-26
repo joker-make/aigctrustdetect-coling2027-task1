@@ -143,45 +143,12 @@ BACKBONE_SPECS = {
         "pool_layers": (27, 29, 31, 32),
         "targets": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
         "max_tokens": 512,
-        "group_batch": 4,
-        "accum": 2,
+        "group_batch": 2,
+        "accum": 4,
         "lr": 1.5e-4,
         "head_lr": 8e-4,
-        "eval_batch": 32,
+        "eval_batch": 20,
         "trust_remote_code": False,
-        "grad_ckpt": True,
-        "v3_recipe": True,
-    },
-    "eurollm-1.7b-v3": {
-        "hf_id": "utter-project/EuroLLM-1.7B",
-        "arch": "decoder",
-        "num_layers": 24,
-        "lora_start": 12,
-        "pool_layers": (19, 21, 23, 24),
-        "targets": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
-        "max_tokens": 640,
-        "group_batch": 4,
-        "accum": 2,
-        "lr": 1.2e-4,
-        "head_lr": 7e-4,
-        "eval_batch": 24,
-        "grad_ckpt": True,
-        "v3_recipe": True,
-    },
-    "xlmr-large-v3": {
-        "hf_id": "FacebookAI/xlm-roberta-large",
-        "arch": "xlmr",
-        "num_layers": 24,
-        "lora_start": 8,
-        "pool_layers": (21, 22, 23, 24),
-        "targets": (),
-        "full_top_ft": True,
-        "max_tokens": 512,
-        "group_batch": 8,
-        "accum": 1,
-        "lr": 2.0e-5,
-        "head_lr": 3e-4,
-        "eval_batch": 48,
         "grad_ckpt": True,
         "v3_recipe": True,
     },
@@ -310,15 +277,7 @@ class CrossLingualLoRAModel(nn.Module):
         if self.spec.get("grad_ckpt", False) and hasattr(self.backbone, "gradient_checkpointing_enable"):
             self.backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
-        if self.spec.get("full_top_ft", False):
-            layers = self.backbone.encoder.layer if self.spec["arch"] == "xlmr" else self.backbone.layers
-            for idx in range(self.spec["lora_start"], len(layers)):
-                layers[idx].float()
-                for p in layers[idx].parameters():
-                    p.requires_grad = True
-            self.injected = len(layers) - self.spec["lora_start"]
-        else:
-            self.injected = inject_lora(self.backbone, self.spec, r=r, alpha=2.0 * r, dropout=0.1)
+        self.injected = inject_lora(self.backbone, self.spec, r=r, alpha=2.0 * r, dropout=0.1)
         self.pool_layers = self.spec["pool_layers"]
         hidden = self.backbone.config.hidden_size
         self.layer_weights = nn.Parameter(torch.zeros(len(self.pool_layers), dtype=torch.float32))
