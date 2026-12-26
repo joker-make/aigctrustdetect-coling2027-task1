@@ -21,9 +21,11 @@ DEFAULT_MODEL_HPARAMS = {
     "qwen3-4b-long": {"r": 12, "pool": "mean"},
     "eurollm-1.7b": {"r": 12, "pool": "mean"},
     "eurollm-1.7b-v2": {"r": 16, "pool": "mean_std"},
+    "eurollm-1.7b-v3": {"r": 12, "pool": "mean"},
     "eurobert-2.1b": {"r": 12, "pool": "mean"},
     "qwen25-1.5b": {"r": 12, "pool": "mean"},
     "xlmr-large": {"r": 8, "pool": "mean"},
+    "xlmr-large-v3": {"r": 12, "pool": "mean"},
 }
 
 
